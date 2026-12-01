@@ -47,9 +47,11 @@ function getLoginUrl(status: 'email-verified'): string {
   return loginUrl.toString()
 }
 
+const isTestEnv = process.env.NODE_ENV === 'test'
+
 const registerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: isTestEnv ? 1000 : 5,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many registration attempts. Try again later.' },
@@ -57,7 +59,7 @@ const registerLimiter = rateLimit({
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: isTestEnv ? 1000 : 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many login attempts. Try again later.' },
@@ -65,7 +67,7 @@ const loginLimiter = rateLimit({
 
 const verificationLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: isTestEnv ? 1000 : 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many verification attempts. Try again later.' },
@@ -73,7 +75,7 @@ const verificationLimiter = rateLimit({
 
 const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: isTestEnv ? 1000 : 30,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many refresh attempts. Try again later.' },
