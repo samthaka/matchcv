@@ -18,6 +18,8 @@ const refreshTokenLifetimeMs = 7 * 24 * 60 * 60 * 1000
 const refreshCookieName = 'refreshToken'
 const refreshCookiePath = '/api/v1/auth'
 
+const isTestEnv = process.env.NODE_ENV === 'test'
+
 const registerSchema = z.object({
   email: z.string().trim().email().max(254).toLowerCase(),
   password: z
@@ -46,8 +48,6 @@ function getLoginUrl(status: 'email-verified'): string {
   loginUrl.searchParams.set(status, '1')
   return loginUrl.toString()
 }
-
-const isTestEnv = process.env.NODE_ENV === 'test'
 
 const registerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
