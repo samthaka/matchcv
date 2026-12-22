@@ -6,6 +6,7 @@ import { resumesRouter } from './routes/resumes.js'
 import { templatesRouter } from './routes/templates.js'
 import { HttpError } from './utils/http-error.js'
 import mongoose from 'mongoose'
+import { isRedisConnected } from './services/redis.js'
 
 export const app = express()
 
@@ -21,14 +22,16 @@ app.get('/api/v1/health/live', (_request, response) => {
   })
 })
 
-// Readiness: Can the API currently access MongoDB?
+// Readiness: Can the API currently access MongoDB and Redis?
 app.get('/api/v1/health/ready', (_request, response) => {
   const isDatabaseConnected = mongoose.connection.readyState === 1
+  const isCacheConnected = isRedisConnected()
 
-  if (!isDatabaseConnected) {
+  if (!isDatabaseConnected || !isCacheConnected) {
     response.status(503).json({
       status: 'not ready',
-      database: 'disconnected',
+      database: isDatabaseConnected ? 'connected' : 'disconnected',
+      redis: isCacheConnected ? 'connected' : 'disconnected',
     })
     return
   }
@@ -36,6 +39,7 @@ app.get('/api/v1/health/ready', (_request, response) => {
   response.status(200).json({
     status: 'ready',
     database: 'connected',
+    redis: 'connected',
   })
 })
 

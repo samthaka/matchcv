@@ -22,8 +22,9 @@ The web app runs at <http://localhost:5173>. The API runs at
 
 ## Authentication API
 
-The API uses MongoDB at `mongodb://127.0.0.1:27017/matchcv` by default. Start
-MongoDB locally, then add the variables from `.env.example` to your `.env`
+The API uses MongoDB at `mongodb://127.0.0.1:27017/matchcv` and Redis at
+`redis://127.0.0.1:6379` by default. Start MongoDB and Redis locally, then add
+the variables from `.env.example` to your `.env`
 (if you do not have one yet, copy the example):
 
 ```sh
@@ -39,6 +40,9 @@ the API redirects users after they confirm their email; set it to the deployed
 frontend URL outside local development. `RESEND_FROM_EMAIL` defaults to
 Resend's `onboarding@resend.dev` test sender; use a sender on a verified domain
 for production.
+`REDIS_URL` can point to another Redis instance. The API requires Redis during
+startup and uses it to share the five-minute skill taxonomy cache across API
+instances.
 The API validates both JWT secrets during startup. Set them in the `.env` file
 loaded by the API process, then restart the API.
 Resume parsing also requires a Google AI Studio Gemini API key in
@@ -130,7 +134,8 @@ structured resume facts and extracted requirements for detailed suggestions.
 It returns matched hard skills, missing critical keywords, and existing-bullet
 rewrites; rewrites must not invent responsibilities or quantifiable results.
 Contact details and employer names are excluded from both provider prompts.
-Redis caching is not implemented yet.
+Redis caches the skill taxonomy for five minutes. Cache reads and writes are
+best-effort: a Redis outage is logged and the API falls back to MongoDB.
 
 The response includes the current resume's `matchScore` and, when suggestions
 are generated, a `proposedMatchScore` recalculated against the rewritten resume.
@@ -229,4 +234,4 @@ delivered to its test recipient.
 - `apps/web` — React, TypeScript, and Vite single-page application
 - `apps/api` — Express, TypeScript, and versioned REST API
 
-Trending skills, analytics, Redis caching, and job workers are not included yet.
+Trending skills, analytics, and job workers are not included yet.
