@@ -6,6 +6,12 @@ import { SignJWT, jwtVerify } from 'jose'
 import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 
+const originalNodeEnv = vi.hoisted(() => {
+  const original = process.env.NODE_ENV
+  process.env.NODE_ENV = 'production'
+  return original
+})
+
 const { sendVerificationEmailMock } = vi.hoisted(() => ({
   sendVerificationEmailMock: vi.fn<(email: string, token: string) => Promise<void>>(),
 }))
@@ -112,6 +118,11 @@ afterEach(async () => {
 afterAll(async () => {
   await mongoose.disconnect()
   await mongoServer.stop()
+  if (originalNodeEnv === undefined) {
+    delete process.env.NODE_ENV
+  } else {
+    process.env.NODE_ENV = originalNodeEnv
+  }
 })
 
 describe('health and registration', () => {
