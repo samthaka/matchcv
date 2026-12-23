@@ -4,12 +4,14 @@ import { z } from 'zod'
 import { SkillTaxonomyModel, type SkillCategory } from '../models/skill-taxonomy.js'
 import { HttpError } from '../utils/http-error.js'
 import { normalizeSkillTerm } from './skill-taxonomy-sync.js'
+import { deleteRedisValue, getRedisValue, setRedisValue } from './redis.js'
 
 const maxRequirements = 80
 const maxTaxonomyTerms = 100
 const minAutomaticAliasConfidence = 0.95
 const minAutomaticNewSkillConfidence = 0.98
 const taxonomyCacheTtlMs = 5 * 60 * 1000
+const taxonomyRedisKey = 'matchcv:skill-taxonomy:v1'
 
 const evidenceStatusSchema = z.enum(['matched', 'partial', 'missing', 'unclear'])
 const requirementCategorySchema = z.enum([
@@ -87,6 +89,13 @@ interface TaxonomyUpdateCounts {
   addedAliases: number
 }
 
+const taxonomyRecordSchema = z.object({
+  canonicalId: z.string(),
+  canonicalName: z.string(),
+  aliases: z.array(z.string()),
+  category: z.enum(['hard_skill', 'soft_skill', 'tool']),
+}).strict()
+
 export interface GroqMatchAnalysis {
   requirements: MatchRequirement[]
   taxonomyUpdates: TaxonomyUpdateCounts
@@ -104,6 +113,7 @@ const stopwords = new Set(natural.stopwords)
 
 export function clearSkillTaxonomyCache(): void {
   taxonomyCache = null
+  void deleteRedisValue(taxonomyRedisKey)
 }
 
 function getGroqConfiguration(): { apiKey: string; model: string } {
@@ -126,10 +136,30 @@ async function loadTaxonomy(): Promise<TaxonomyRecord[]> {
     return taxonomyCache.records
   }
 
+  const cachedTaxonomy = await getRedisValue(taxonomyRedisKey)
+  if (cachedTaxonomy !== null) {
+    try {
+      const parsedTaxonomy = z.array(taxonomyRecordSchema).parse(JSON.parse(cachedTaxonomy))
+      taxonomyCache = {
+        records: parsedTaxonomy,
+        expiresAt: Date.now() + taxonomyCacheTtlMs,
+      }
+      return parsedTaxonomy
+    } catch (error) {
+      console.error('Ignoring invalid Redis skill taxonomy cache', error)
+      await deleteRedisValue(taxonomyRedisKey)
+    }
+  }
+
   const records = await SkillTaxonomyModel.find()
-    .select({ canonicalId: 1, canonicalName: 1, aliases: 1, category: 1 })
+    .select({ _id: 0, canonicalId: 1, canonicalName: 1, aliases: 1, category: 1 })
     .lean<TaxonomyRecord[]>()
   taxonomyCache = { records, expiresAt: Date.now() + taxonomyCacheTtlMs }
+  await setRedisValue(
+    taxonomyRedisKey,
+    JSON.stringify(records),
+    Math.floor(taxonomyCacheTtlMs / 1000),
+  )
   return records
 }
 
@@ -532,6 +562,7 @@ async function persistTaxonomyTerms(
       throw new HttpError(503, 'Could not update the skill taxonomy', undefined, { cause: error })
     }
     taxonomyCache = null
+    await deleteRedisValue(taxonomyRedisKey)
   }
 
   return {

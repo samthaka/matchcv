@@ -6,6 +6,7 @@ metadata:
 data:
   NODE_ENV: "production"
   PORT: "3000"
+  REDIS_URL: "redis://matchcv-redis:6379"
 
   EMAIL_PROVIDER: "mailtrap"
   RESEND_FROM_EMAIL: "onboarding@resend.dev"
