@@ -9,8 +9,10 @@ import { getMongoUri, validateJwtSecrets } from './config.js'
 import { RefreshTokenModel } from './models/refresh-token.js'
 import { ResumeModel } from './models/resume.js'
 import { SkillTaxonomyModel } from './models/skill-taxonomy.js'
+import { JobPostingModel } from './models/job-posting.js'
 import { UserModel } from './models/user.js'
 import { connectRedis } from './services/redis.js'
+import { startTrendWorker } from './services/trend-worker.js'
 
 dotenv.config()
 
@@ -29,7 +31,10 @@ async function start(): Promise<void> {
     RefreshTokenModel.init(),
     ResumeModel.init(),
     SkillTaxonomyModel.init(),
+    JobPostingModel.init(),
   ])
+
+  await startTrendWorker()
 
   app.listen(port, "0.0.0.0", () => {
     console.info(`MatchCV API listening on port ${port}`)

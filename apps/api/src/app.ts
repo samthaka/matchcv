@@ -4,6 +4,7 @@ import { authRouter } from './routes/auth.js'
 import { matchRouter } from './routes/match.js'
 import { resumesRouter } from './routes/resumes.js'
 import { templatesRouter } from './routes/templates.js'
+import { trendsRouter } from './routes/trends.js'
 import { HttpError } from './utils/http-error.js'
 import mongoose from 'mongoose'
 import { isRedisConnected } from './services/redis.js'
@@ -47,6 +48,7 @@ app.use('/api/v1/auth', authRouter)
 app.use('/api/v1/resumes', resumesRouter)
 app.use('/api/v1/templates', templatesRouter)
 app.use('/api/v1/match', matchRouter)
+app.use('/api/v1/trends', trendsRouter)
 
 app.use((_request, response) => {
   response.status(404).json({ error: 'Route not found' })

@@ -178,6 +178,30 @@ Add `--apply` only when ready to write to MongoDB. Seed imports add missing
 canonical records and aliases without replacing existing alias data. The
 script processes records in batches of 250.
 
+## Real-time trending skills
+
+The API can aggregate in-demand skills from public job postings. A BullMQ
+worker fetches `JOB_POSTINGS_URL` on the `TRENDS_SCRAPE_CRON` schedule (every
+six hours by default) and upserts postings into MongoDB. The default source is
+the public Remotive jobs endpoint; set `JOB_POSTINGS_SOURCE` to a stable source
+name when using a different endpoint. Set `TRENDS_WORKER_ENABLED=false` to
+disable the worker in a process that serves only HTTP requests.
+
+The worker first matches the job description against the skill taxonomy. If
+dictionary matching finds no skill and `GROQ_API_KEY` is configured, it falls
+back to Groq classification and validates returned canonical IDs against the
+taxonomy. MongoDB stores extracted skills and indexes
+`region`, `publishedAt`, and `skills.canonicalId` for time-window aggregation.
+
+The public endpoint is:
+
+```text
+GET /api/v1/trends/skills?region=GLOBAL&limit=20
+```
+
+It accepts optional `category=hard_skill|soft_skill|tool` and
+`windowDays=1..365` filters. Responses are cached in Redis for one hour.
+
 For incremental alias additions, create a JSON file containing `canonicalId`
 and a list of reviewed `aliases`, for example:
 
