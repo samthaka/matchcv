@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises'
 import { Resend } from 'resend'
 import nodemailer from 'nodemailer'
 
@@ -29,6 +30,19 @@ export async function sendVerificationEmail(to: string, token: string): Promise<
 
   const provider = process.env.EMAIL_PROVIDER
     ?? (process.env.NODE_ENV === 'production' ? 'resend' : 'mailtrap')
+  if (provider === 'e2e-capture') {
+    const capturePath = process.env.E2E_VERIFICATION_CAPTURE_PATH
+    if (!capturePath) {
+      throw new Error('E2E_VERIFICATION_CAPTURE_PATH is required for e2e-capture')
+    }
+    await fs.appendFile(
+      capturePath,
+      `${JSON.stringify({ to, token, verificationUrl: verificationUrl.toString() })}\n`,
+      'utf8',
+    )
+    return
+  }
+
   if (provider === 'mailtrap') {
     const user = process.env.MAILTRAP_SMTP_USER
     const pass = process.env.MAILTRAP_SMTP_PASS

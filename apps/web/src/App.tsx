@@ -1287,7 +1287,12 @@ function AuthPage() {
       setAccessTokenExpiresAt(null)
       setSignedIn(false)
       setPassword('')
+      setConfirmPassword('')
+      setError('')
+      setResendAvailable(false)
+      setMode('login')
       setNotice('You’ve been signed out.')
+      window.history.replaceState({}, '', '/login')
     } catch {
       setError('We couldn’t reach the server. Check your connection and try again.')
     } finally {

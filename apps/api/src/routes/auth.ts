@@ -18,6 +18,8 @@ const refreshTokenLifetimeMs = 7 * 24 * 60 * 60 * 1000
 const refreshCookieName = 'refreshToken'
 const refreshCookiePath = '/api/v1/auth'
 
+const isTestEnv = process.env.NODE_ENV === 'test'
+
 const registerSchema = z.object({
   email: z.string().trim().email().max(254).toLowerCase(),
   password: z
@@ -49,7 +51,7 @@ function getLoginUrl(status: 'email-verified'): string {
 
 const registerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: isTestEnv ? 1000 : 5,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many registration attempts. Try again later.' },
@@ -57,7 +59,7 @@ const registerLimiter = rateLimit({
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: isTestEnv ? 1000 : 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many login attempts. Try again later.' },
@@ -65,7 +67,7 @@ const loginLimiter = rateLimit({
 
 const verificationLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: isTestEnv ? 1000 : 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many verification attempts. Try again later.' },
@@ -73,7 +75,7 @@ const verificationLimiter = rateLimit({
 
 const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: isTestEnv ? 1000 : 30,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many refresh attempts. Try again later.' },

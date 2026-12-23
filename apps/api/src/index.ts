@@ -10,15 +10,19 @@ import { RefreshTokenModel } from './models/refresh-token.js'
 import { ResumeModel } from './models/resume.js'
 import { SkillTaxonomyModel } from './models/skill-taxonomy.js'
 import { UserModel } from './models/user.js'
+import { connectRedis } from './services/redis.js'
 
-dotenv.config({ path: '../../.env' })
+dotenv.config()
 
 const port = Number(process.env.PORT ?? 3000)
 
 async function start(): Promise<void> {
   validateJwtSecrets()
 
-  await mongoose.connect(getMongoUri())
+  await Promise.all([
+    mongoose.connect(getMongoUri()),
+    connectRedis(),
+  ])
 
   await Promise.all([
     UserModel.init(),
@@ -27,8 +31,8 @@ async function start(): Promise<void> {
     SkillTaxonomyModel.init(),
   ])
 
-  app.listen(port, () => {
-    console.info(`MatchCV API listening on http://localhost:${port}`)
+  app.listen(port, "0.0.0.0", () => {
+    console.info(`MatchCV API listening on port ${port}`)
   })
 }
 
