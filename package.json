@@ -9,10 +9,15 @@
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspace @matchcv/web",
     "test": "npm run test --workspaces --if-present",
-    "test:mailtrap": "npm run test:mailtrap --workspace @matchcv/api"
+    "test:mailtrap": "npm run test:mailtrap --workspace @matchcv/api",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:install": "playwright install chromium"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "@playwright/test": "^1.65.1",
+    "concurrently": "^9.2.1",
+    "mongodb-memory-server": "^11.4.0"
   },
   "engines": {
     "node": ">=20.19.0"
