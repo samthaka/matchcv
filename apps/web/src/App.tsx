@@ -5,6 +5,7 @@ import { ResumeEditor } from './ResumeEditor'
 import type { ResumeInput, ResumeRecord } from './resume-types'
 import { ResumePreview } from './ResumePreview'
 import { TemplateLibrary } from './TemplateLibrary'
+import { TrendsDashboard } from './TrendsDashboard'
 import {
   BUILT_IN_TEMPLATES,
   DEFAULT_TEMPLATE,
@@ -46,7 +47,7 @@ type SaveTemplateResponse = {
 }
 
 type AuthMode = 'login' | 'signup'
-type WorkspaceSection = 'overview' | 'resumes' | 'templates' | 'build' | 'match'
+type WorkspaceSection = 'overview' | 'resumes' | 'templates' | 'build' | 'match' | 'trends'
 
 function boundedText(value: string | null, maxLength: number): string | null {
   const text = value?.trim().slice(0, maxLength) ?? ''
@@ -694,6 +695,7 @@ function ResumeWorkspace({ busy, error, onSessionExpired, onSignOut }: {
     templates: 'Templates',
     build: draft || creating ? 'Resume editor' : 'Build a resume',
     match: 'Match a job',
+    trends: 'Skill trends',
   }
 
   return (
@@ -709,6 +711,7 @@ function ResumeWorkspace({ busy, error, onSessionExpired, onSignOut }: {
               ['templates', 'Templates', '▧'],
               ['build', 'Build resume', '+'],
               ['match', 'Match', '◎'],
+              ['trends', 'Skill trends', '↗'],
             ] as const).map(([section, label, icon]) => (
               <button
                 aria-current={activeSection === section ? 'page' : undefined}
@@ -852,6 +855,8 @@ function ResumeWorkspace({ busy, error, onSessionExpired, onSignOut }: {
               resumes={savedResumes}
             />
           )}
+
+          {activeSection === 'trends' && <TrendsDashboard />}
 
           {activeSection === 'templates' && (
             <TemplateLibrary
