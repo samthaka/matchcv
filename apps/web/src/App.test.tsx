@@ -119,6 +119,37 @@ describe('login and signup screens', () => {
     }))
   })
 
+  it('opens the skill trends workspace module after login', async () => {
+    const user = userEvent.setup()
+    fetchMock
+      .mockResolvedValueOnce(response({ accessToken: 'access-token', expiresIn: 900 }))
+      .mockResolvedValueOnce(response({ resumes: [] }))
+      .mockResolvedValueOnce(response({
+        region: 'GLOBAL',
+        windowDays: 30,
+        trends: [{
+          canonicalId: 'typescript',
+          name: 'TypeScript',
+          category: 'hard_skill',
+          count: 4,
+        }],
+      }))
+    render(<App />)
+    await user.type(screen.getByLabelText('Email address'), 'person@example.com')
+    await user.type(screen.getByLabelText('Password'), 'a-strong-password')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    await screen.findByRole('heading', { name: 'Start with your resume.' })
+    await user.click(screen.getByRole('button', { name: 'Skill trends' }))
+
+    expect(await screen.findByRole('heading', { name: 'Trending skills.' })).toBeInTheDocument()
+    expect((await screen.findAllByText('TypeScript')).length).toBeGreaterThan(0)
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/trends/skills?region=GLOBAL&limit=20&windowDays=30',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
+  })
+
   it('clears the verification URL on login and refreshes the access token before it expires', async () => {
     vi.useFakeTimers()
     fetchMock
