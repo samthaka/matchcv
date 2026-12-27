@@ -8,10 +8,10 @@
   align-items: end;
   gap: 0.85rem;
   padding: 1.15rem;
-  border: 1px solid #e3e8f2;
+  border: 1px solid var(--theme-border);
   border-radius: 0.9rem;
-  background: #fff;
-  box-shadow: 0 10px 28px rgb(25 45 98 / 4%);
+  background: linear-gradient(145deg, rgb(29 43 82 / 88%), rgb(23 36 70 / 88%));
+  box-shadow: 0 16px 38px rgb(4 9 23 / 12%);
 }
 
 .trends-filter {
@@ -22,7 +22,7 @@
 }
 
 .trends-filter label {
-  color: #657187;
+  color: #dce3f7;
   font-size: 0.69rem;
   font-weight: 680;
 }
@@ -31,10 +31,10 @@
   width: 100%;
   height: 2.55rem;
   padding: 0 2.2rem 0 0.85rem;
-  border: 1px solid #dbe1ec;
+  border: 1px solid var(--theme-border);
   border-radius: 0.65rem;
-  background: #f9fafc;
-  color: #27344e;
+  background: rgb(9 17 38 / 48%);
+  color: var(--theme-text);
   cursor: pointer;
   font: inherit;
   font-size: 0.78rem;
@@ -43,6 +43,11 @@
 .trends-filter select:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+.trends-filter select:focus-visible {
+  outline: 3px solid rgb(145 167 255 / 55%);
+  outline-offset: 2px;
 }
 
 .trends-refresh {
@@ -54,8 +59,8 @@
   padding: 0 1rem;
   border: 0;
   border-radius: 0.65rem;
-  background: #edf2ff;
-  color: #365fe5;
+  background: rgb(120 147 255 / 16%);
+  color: #c2ceff;
   cursor: pointer;
   font: inherit;
   font-size: 0.76rem;
@@ -63,7 +68,7 @@
 }
 
 .trends-refresh:hover {
-  background: #e1e9ff;
+  background: rgb(120 147 255 / 24%);
 }
 
 .trends-refresh:disabled {
@@ -81,16 +86,16 @@
   flex-direction: column;
   margin-top: 1.25rem;
   padding: 2.5rem;
-  border: 1px solid #e3e8f2;
+  border: 1px solid var(--theme-border);
   border-radius: 0.9rem;
-  background: #fff;
+  background: linear-gradient(145deg, rgb(29 43 82 / 88%), rgb(23 36 70 / 88%));
   text-align: center;
 }
 
 .trends-loading span {
   width: 2.1rem;
   height: 2.1rem;
-  border: 3px solid #dce5ff;
+  border: 3px solid rgb(145 167 255 / 20%);
   border-top-color: #5275ed;
   border-radius: 50%;
   animation: trends-spin 850ms linear infinite;
@@ -100,7 +105,7 @@
 .trends-empty p,
 .trends-error p {
   margin: 0.8rem 0 0;
-  color: #7b879c;
+  color: var(--theme-muted);
   font-size: 0.82rem;
 }
 
@@ -110,30 +115,30 @@
   height: 3.2rem;
   place-items: center;
   border-radius: 1rem;
-  background: #edf2ff;
-  color: #4269ec;
+  background: rgb(120 147 255 / 16%);
+  color: #a9bbff;
   font-size: 1.35rem;
 }
 
 .trends-empty h2,
 .trends-error strong {
   margin: 1rem 0 0;
-  color: #27344e;
+  color: #eef2ff;
   font-size: 1.05rem;
 }
 
 .trends-error {
-  border-color: #f1d1d3;
-  background: #fffafb;
+  border-color: rgb(255 143 149 / 32%);
+  background: rgb(105 35 50 / 25%);
 }
 
 .trends-error button {
   margin-top: 1.1rem;
   padding: 0.65rem 1rem;
-  border: 1px solid #dfe3ec;
+  border: 1px solid rgb(145 167 255 / 28%);
   border-radius: 0.65rem;
-  background: #fff;
-  color: #365fe5;
+  background: rgb(9 17 38 / 28%);
+  color: #c2ceff;
   cursor: pointer;
   font: inherit;
   font-size: 0.76rem;
@@ -149,14 +154,15 @@
 
 .trends-summary > div {
   padding: 1.2rem;
-  border: 1px solid #e3e8f2;
+  border: 1px solid var(--theme-border);
   border-radius: 0.85rem;
-  background: #fff;
+  background: linear-gradient(145deg, rgb(29 43 82 / 88%), rgb(23 36 70 / 88%));
+  box-shadow: 0 16px 38px rgb(4 9 23 / 12%);
 }
 
 .trends-summary p {
   margin: 0;
-  color: #8b96aa;
+  color: #8492b5;
   font-size: 0.68rem;
   font-weight: 670;
   letter-spacing: 0.08em;
@@ -167,7 +173,7 @@
   display: block;
   overflow: hidden;
   margin-top: 0.55rem;
-  color: #27344e;
+  color: #eef2ff;
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -178,16 +184,17 @@
 .trends-summary span {
   display: block;
   margin-top: 0.25rem;
-  color: #8993a5;
+  color: #aab6d2;
   font-size: 0.72rem;
 }
 
 .trends-ranking {
   margin-top: 1.25rem;
   padding: 1.35rem;
-  border: 1px solid #e3e8f2;
+  border: 1px solid var(--theme-border);
   border-radius: 0.9rem;
-  background: #fff;
+  background: linear-gradient(145deg, rgb(29 43 82 / 88%), rgb(23 36 70 / 88%));
+  box-shadow: 0 16px 38px rgb(4 9 23 / 12%);
 }
 
 .trends-ranking-heading {
@@ -196,17 +203,17 @@
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 1.1rem;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--theme-border);
 }
 
 .trends-ranking-heading h2 {
   margin: 0.35rem 0 0;
-  color: #27344e;
+  color: #eef2ff;
   font-size: 1.05rem;
 }
 
 .trends-ranking-heading > span {
-  color: #8b96aa;
+  color: #8492b5;
   font-size: 0.68rem;
 }
 
@@ -222,7 +229,7 @@
   align-items: center;
   gap: 0.85rem;
   padding: 1.15rem 0;
-  border-bottom: 1px solid #f0f2f6;
+  border-bottom: 1px solid var(--theme-border);
 }
 
 .trends-ranking li:last-child {
@@ -230,7 +237,7 @@
 }
 
 .trends-rank {
-  color: #a0aaba;
+  color: #8492b5;
   font-size: 0.68rem;
   font-weight: 720;
 }
@@ -248,7 +255,7 @@
 
 .trends-skill-label strong {
   overflow: hidden;
-  color: #27344e;
+  color: #eef2ff;
   font-size: 0.82rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -258,27 +265,27 @@
   flex: 0 0 auto;
   padding: 0.22rem 0.48rem;
   border-radius: 999px;
-  background: #edf2ff;
-  color: #4269ec;
+  background: rgb(120 147 255 / 16%);
+  color: #b9c7ff;
   font-size: 0.58rem;
   font-weight: 680;
 }
 
 .trends-category-tool {
-  background: #eff8f3;
-  color: #298456;
+  background: rgb(89 187 147 / 15%);
+  color: #86dfb5;
 }
 
 .trends-category-soft_skill {
-  background: #fff5e8;
-  color: #a16322;
+  background: rgb(209 145 54 / 14%);
+  color: #ffd28b;
 }
 
 .trends-bar {
   height: 0.42rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #edf0f5;
+  background: rgb(255 255 255 / 9%);
 }
 
 .trends-bar span {
@@ -289,7 +296,7 @@
 }
 
 .trends-count {
-  color: #365fe5;
+  color: #b9c7ff;
   font-size: 0.84rem;
   text-align: right;
 }
